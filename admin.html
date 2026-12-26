@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Upload - Gemini Sure Betz</title>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0d1117;
+      color: #f0f6fc;
+      line-height: 1.5;
+      padding: 16px;
+    }
+    .wrap { max-width: 520px; margin: 0 auto; }
+    header {
+      padding: 16px 0;
+      border-bottom: 1px solid #30363d;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    h1 { font-size: 1.3rem; color: #3fb950; }
+    a { color: #58a6ff; text-decoration: none; font-size: 0.9rem; }
+    .card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: #8b949e;
+      margin-bottom: 6px;
+      margin-top: 12px;
+    }
+    label:first-child { margin-top: 0; }
+    input, select, textarea {
+      width: 100%;
+      background: #0d1117;
+      color: #f0f6fc;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 1rem;
+      font-family: inherit;
+    }
+    textarea { min-height: 150px; resize: vertical; }
+    button {
+      width: 100%;
+      margin-top: 14px;
+      background: #238636;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #21262d;
+      border: 1px solid #30363d;
+      margin-top: 10px;
+    }
+    .msg {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      color: #3fb950;
+      min-height: 1.2em;
+    }
+    .msg.err { color: #f85149; }
+    .item {
+      border-top: 1px solid #30363d;
+      padding-top: 10px;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+    .item pre {
+      white-space: pre-wrap;
+      font-family: inherit;
+      color: #c9d1d9;
+      margin-top: 4px;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Gemini Admin</h1>
+      <a href="index.html">View Site</a>
+    </header>
+
+    <div id="loginBox" class="card">
+      <label for="email">Admin Email</label>
+      <input id="email" type="email" placeholder="you@example.com">
+
+      <label for="password">Password</label>
+      <input id="password" type="password" placeholder="Your admin password">
+
+      <button id="loginBtn">Sign In</button>
+      <p id="loginMsg" class="msg"></p>
+    </div>
+
+    <div id="uploadBox" class="hidden">
+      <div class="card">
+        <label for="pack">Choose Pack</label>
+        <select id="pack">
+          <option value="free-lisiti">Free lisiti (Free)</option>
+          <option value="commoner">Commoner (UGX 2,000)</option>
+          <option value="odd50">odd50 [choose ur games] (UGX 3,000)</option>
+          <option value="akatafa">Akatafa (UGX 3,500)</option>
+          <option value="odd5">odd5 (UGX 5,000)</option>
+          <option value="akatambula">akatambula (UGX 5,000)</option>
+          <option value="gold">Gold (UGX 6,500)</option>
+          <option value="vip">VIP (UGX 10,000)</option>
+          <option value="vvip">VVIP (UGX 15,000)</option>
+        </select>
+
+        <label for="matchDate">Match Date</label>
+        <input id="matchDate" type="date">
+
+        <label for="content">Games List (one match per line)</label>
+        <textarea id="content" placeholder="Arsenal vs Chelsea - Home Win (1.85)&#10;Barcelona vs Sevilla - Over 2.5 (1.65)"></textarea>
+
+        <button id="saveBtn">Upload Game List</button>
+        <button id="logoutBtn" class="secondary">Sign Out</button>
+        <p id="saveMsg" class="msg"></p>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size: 1rem;">Recent Uploads</h2>
+        <div id="recent"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://asouuhwvufeivizthjer.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_54YX7acie46FU8lvXSYHIQ_w2u7V3_4';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const loginBox = document.getElementById('loginBox');
+    const uploadBox = document.getElementById('uploadBox');
+    const loginMsg = document.getElementById('loginMsg');
+    const saveMsg = document.getElementById('saveMsg');
+    const matchDate = document.getElementById('matchDate');
+    const recent = document.getElementById('recent');
+
+    matchDate.value = new Date().toISOString().slice(0, 10);
+
+    async function checkSession() {
+      const { data } = await sb.auth.getSession();
+      if (data.session) {
+        loginBox.classList.add('hidden');
+        uploadBox.classList.remove('hidden');
+        loadRecent();
+      } else {
+        loginBox.classList.remove('hidden');
+        uploadBox.classList.add('hidden');
+      }
+    }
+
+    async function loadRecent() {
+      const { data, error } = await sb
+        .from('game_lists')
+        .select('pack_id, match_date, content')
+        .order('created_at', { ascending: false })
+        .limit(10);
+
+      if (error) {
+        recent.innerHTML = '<p class="msg err">' + error.message + '</p>';
+        return;
+      }
+      if (!data.length) {
+        recent.innerHTML = '<p style="color:#8b949e;margin-top:8px;">No lists uploaded yet.</p>';
+        return;
+      }
+      recent.innerHTML = '';
+      data.forEach(row => {
+        const div = document.createElement('div');
+        div.className = 'item';
+        const title = document.createElement('strong');
+        title.textContent = row.pack_id + ' • ' + row.match_date;
+        const pre = document.createElement('pre');
+        pre.textContent = row.content;
+        div.appendChild(title);
+        div.appendChild(pre);
+        recent.appendChild(div);
+      });
+    }
+
+    document.getElementById('loginBtn').onclick = async () => {
+      loginMsg.className = 'msg';
+      loginMsg.textContent = 'Signing in...';
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        loginMsg.className = 'msg err';
+        loginMsg.textContent = error.message;
+        return;
+      }
+      loginMsg.textContent = '';
+      checkSession();
+    };
+
+    document.getElementById('saveBtn').onclick = async () => {
+      saveMsg.className = 'msg';
+      const pack_id = document.getElementById('pack').value;
+      const match_date = matchDate.value;
+      const content = document.getElementById('content').value.trim();
+      if (!content) {
+        saveMsg.className = 'msg err';
+        saveMsg.textContent = 'Type or paste at least one game first.';
+        return;
+      }
+      saveMsg.textContent = 'Uploading...';
+      const { error } = await sb
+        .from('game_lists')
+        .insert({ pack_id, match_date, content });
+      if (error) {
+        saveMsg.className = 'msg err';
+        saveMsg.textContent = error.message;
+        return;
+      }
+      document.getElementById('content').value = '';
+      saveMsg.textContent = 'Saved! Your list is uploaded.';
+      loadRecent();
+    };
+
+    document.getElementById('logoutBtn').onclick = async () => {
+      await sb.auth.signOut();
+      checkSession();
+    };
+
+    checkSession();
+  </script>
+</body>
+</html>
