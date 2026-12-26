@@ -6,183 +6,36 @@
   <title>Gemini Sure Betz</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0d1117;
-      color: #f0f6fc;
-      line-height: 1.5;
-      padding: 16px;
-    }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0d1117; color: #f0f6fc; line-height: 1.5; padding: 16px; }
     .wrap { max-width: 520px; margin: 0 auto; }
-    header {
-      padding: 20px 0 16px;
-      border-bottom: 1px solid #30363d;
-      margin-bottom: 20px;
-    }
-    h1 { font-size: 1.6rem; color: #3fb950; }
-    .sub { color: #8b949e; font-size: 0.95rem; margin-top: 4px; }
-    .card {
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-    .tag {
-      display: inline-block;
-      font-size: 0.75rem;
-      background: #1f6feb33;
-      color: #58a6ff;
-      padding: 2px 8px;
-      border-radius: 999px;
-      margin-bottom: 8px;
-    }
-    .tag.free {
-      background: #23863633;
-      color: #3fb950;
-    }
-    .card h2 { font-size: 1.15rem; margin-bottom: 4px; }
-    .meta { color: #8b949e; font-size: 0.9rem; margin-bottom: 12px; }
-    .row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .price { font-weight: 700; font-size: 1.05rem; color: #3fb950; }
-    button {
-      background: #238636;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 10px 16px;
-      font-weight: 600;
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
-    .free-box {
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 8px;
-      background: #0d1117;
-      border: 1px solid #30363d;
-      font-size: 0.92rem;
-    }
-    .free-box pre {
-      white-space: pre-wrap;
-      font-family: inherit;
-      color: #e6edf3;
-      margin-top: 6px;
-    }
-    .hidden { display: none; }
-    footer {
-      color: #8b949e;
-      font-size: 0.8rem;
-      text-align: center;
-      margin-top: 24px;
-      padding-top: 14px;
-      border-top: 1px solid #30363d;
-    }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid #30363d; margin-bottom: 18px; }
+    h1 { font-size: 1.45rem; color: #3fb950; }
+    .sub { color: #8b949e; font-size: 0.88rem; }
+    .admin-link { color: #58a6ff; text-decoration: none; font-size: 0.88rem; }
+    .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+    .tag { display: inline-block; font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; margin-bottom: 6px; background: #21262d; color: #8b949e; }
+    .tag.live { background: #23863633; color: #3fb950; }
+    .card h2 { font-size: 1.1rem; margin-bottom: 3px; }
+    .meta { color: #8b949e; font-size: 0.86rem; margin-bottom: 10px; }
+    .row { display: flex; justify-content: space-between; align-items: center; }
+    .price { font-weight: 700; color: #3fb950; }
+    button { background: #238636; color: #fff; border: none; border-radius: 8px; padding: 9px 15px; font-weight: 600; font-size: 0.9rem; cursor: pointer; }
+    .games { margin-top: 10px; padding: 10px; border-radius: 8px; background: #0d1117; border: 1px solid #30363d; }
+    pre { white-space: pre-wrap; font-family: inherit; font-size: 0.92rem; color: #e6edf3; }
+    footer { color: #8b949e; font-size: 0.78rem; text-align: center; margin-top: 20px; padding-top: 12px; border-top: 1px solid #30363d; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <h1>Gemini Sure Betz</h1>
-      <p class="sub">Daily football match lists. Unlock full picks after payment.</p>
+      <div>
+        <h1>Gemini Sure Betz</h1>
+        <p class="sub">Live daily lists</p>
+      </div>
+      <a class="admin-link" href="admin.html">Admin</a>
     </header>
 
-    <main>
-      <div class="card">
-        <span class="tag free">Free</span>
-        <h2>Free lisiti</h2>
-        <p class="meta">Open daily list &bull; Updated live</p>
-        <div class="row">
-          <span class="price">Free</span>
-          <button type="button" onclick="loadFreeList()">View List</button>
-        </div>
-        <div id="freeOut" class="free-box hidden"></div>
-      </div>
-
-      <div class="card">
-        <span class="tag">Paid Pack</span>
-        <h2>Commoner</h2>
-        <p class="meta">Picks hidden until unlocked</p>
-        <div class="row">
-          <span class="price">UGX 2,000</span>
-          <button type="button" onclick="alert('Mobile Money checkout connects in the next step.')">Buy List</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <span class="tag">Paid Pack</span>
-        <h2>odd50 [choose ur games]</h2>
-        <p class="meta">Pick your matches &bull; Hidden until unlocked</p>
-        <div class="row">
-          <span class="price">UGX 3,000</span>
-          <button type="button" onclick="alert('Mobile Money checkout connects in the next step.')">Buy List</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <span class="tag">Paid Pack</span>
-        <h2>Akatafa</h2>
-        <p class="meta">Picks hidden until unlocked</p>
-        <div class="row">
-          <span class="price">UGX 3,500</span>
-          <button type="button" onclick="alert('Mobile Money checkout connects in the next step.')">Buy List</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <span class="tag">Paid Pack</span>
-        <h2>odd5</h2>
-        <p class="meta">Picks hidden until unlocked</p>
-        <div class="row">
-          <span class="price">UGX 5,000</span>
-          <button type="button" onclick="alert('Mobile Money checkout connects in the next step.')">Buy List</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <span class="tag">Paid Pack</span>
-        <h2>akatambula</h2>
-        <p class="meta">Picks hidden until unlocked</p>
-        <div class="row">
-          <span class="price">UGX 5,000</span>
-          <button type="button" onclick="alert('Mobile Money checkout connects in the next step.')">Buy List</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <span class="tag">Paid Pack</span>
-        <h2>Gold</h2>
-        <p class="meta">Picks hidden until unlocked</p>
-        <div class="row">
-          <span class="price">UGX 6,500</span>
-          <button type="button" onclick="alert('Mobile Money checkout connects in the next step.')">Buy List</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <span class="tag">Paid Pack</span>
-        <h2>VIP</h2>
-        <p class="meta">Picks hidden until unlocked</p>
-        <div class="row">
-          <span class="price">UGX 10,000</span>
-          <button type="button" onclick="alert('Mobile Money checkout connects in the next step.')">Buy List</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <span class="tag">Paid Pack</span>
-        <h2>VVIP</h2>
-        <p class="meta">Picks hidden until unlocked</p>
-        <div class="row">
-          <span class="price">UGX 15,000</span>
-          <button type="button" onclick="alert('Mobile Money checkout connects in the next step.')">Buy List</button>
-        </div>
-      </div>
-    </main>
+    <main id="list">Loading packs...</main>
 
     <footer>
       18+ only. Sports outcomes are never guaranteed. Please play responsibly.
@@ -192,38 +45,89 @@
   <script>
     var BASE = 'https:' + '//asouuhwvufeivizthjer.supabase.co';
     var KEY = 'sb_publishable_54YX7acie46FU8lvXSYHIQ_w2u7V3_4';
+    var HEADERS = { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' };
 
-    async function loadFreeList() {
-      var box = document.getElementById('freeOut');
-      box.classList.remove('hidden');
-      box.textContent = 'Loading latest Free lisiti...';
+    var PACKS = [
+      { id: 'free-lisiti', name: 'Free lisiti', price: 'Free', free: true },
+      { id: 'commoner', name: 'Commoner', price: 'UGX 2,000' },
+      { id: 'odd50', name: 'odd50 [choose ur games]', price: 'UGX 3,000' },
+      { id: 'akatafa', name: 'Akatafa', price: 'UGX 3,500' },
+      { id: 'odd5', name: 'odd5', price: 'UGX 5,000' },
+      { id: 'akatambula', name: 'akatambula', price: 'UGX 5,000' },
+      { id: 'gold', name: 'Gold', price: 'UGX 6,500' },
+      { id: 'vip', name: 'VIP', price: 'UGX 10,000' },
+      { id: 'vvip', name: 'VVIP', price: 'UGX 15,000' }
+    ];
+
+    async function loadSite() {
+      var main = document.getElementById('list');
+      var statusMap = {};
+      var freeRows = [];
+
       try {
-        var r = await fetch(
-          BASE + '/rest/v1/game_lists?select=match_date,content&pack_id=eq.free-lisiti&order=created_at.desc&limit=1',
-          {
-            headers: {
-              apikey: KEY,
-              Authorization: 'Bearer ' + KEY
-            }
-          }
-        );
-        var text = await r.text();
-        if (!r.ok) {
-          box.textContent = 'HTTP ' + r.status + ': ' + text;
-          return;
+        var [statusRes, freeRes] = await Promise.all([
+          fetch(BASE + '/rest/v1/rpc/get_live_packs', { method: 'POST', headers: HEADERS, body: '{}' }),
+          fetch(BASE + '/rest/v1/game_lists?select=match_date,content&pack_id=eq.free-lisiti&order=created_at.desc&limit=1', { headers: HEADERS })
+        ]);
+        if (statusRes.ok) {
+          (await statusRes.json()).forEach(function (r) { statusMap[r.pack_id] = r; });
         }
-        var rows = JSON.parse(text);
-        if (!Array.isArray(rows) || !rows.length) {
-          box.textContent = 'No Free lisiti posted yet today.';
-          return;
+        if (freeRes.ok) {
+          freeRows = await freeRes.json();
         }
-        box.innerHTML = '<strong></strong><pre></pre>';
-        box.querySelector('strong').textContent = 'Date: ' + rows[0].match_date;
-        box.querySelector('pre').textContent = rows[0].content;
-      } catch (e) {
-        box.textContent = 'Error: ' + e.message;
-      }
+      } catch (e) {}
+
+      main.innerHTML = '';
+      PACKS.forEach(function (p) {
+        var info = statusMap[p.id];
+        var card = document.createElement('div');
+        card.className = 'card';
+
+        var tag = document.createElement('span');
+        tag.className = info ? 'tag live' : 'tag';
+        tag.textContent = info ? 'Live • ' + info.latest_date : 'Waiting for upload';
+        card.appendChild(tag);
+
+        var title = document.createElement('h2');
+        title.textContent = p.name;
+        card.appendChild(title);
+
+        var meta = document.createElement('p');
+        meta.className = 'meta';
+        meta.textContent = p.free
+          ? 'Updates automatically from Admin'
+          : (info ? 'New list ready • Locked until payment' : 'No list posted yet');
+        card.appendChild(meta);
+
+        if (p.free) {
+          var box = document.createElement('div');
+          box.className = 'games';
+          var pre = document.createElement('pre');
+          pre.textContent = freeRows.length ? freeRows[0].content : 'No Free lisiti posted yet.';
+          box.appendChild(pre);
+          card.appendChild(box);
+        } else {
+          var row = document.createElement('div');
+          row.className = 'row';
+          var price = document.createElement('span');
+          price.className = 'price';
+          price.textContent = p.price;
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = 'Buy List';
+          btn.onclick = function () {
+            alert(p.name + ' (' + p.price + ') — Mobile Money unlock connects next.');
+          };
+          row.appendChild(price);
+          row.appendChild(btn);
+          card.appendChild(row);
+        }
+
+        main.appendChild(card);
+      });
     }
+
+    loadSite();
   </script>
 </body>
 </html>
