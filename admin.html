@@ -188,8 +188,7 @@
       18+ only. Sports outcomes are never guaranteed. Please play responsibly.
     </footer>
   </div>
-
-  <script>
+    <script>
     var BASE = 'https:' + '//asouuhwvufeivizthjer.supabase.co';
     var KEY = 'sb_publishable_54YX7acie46FU8lvXSYHIQ_w2u7V3_4';
 
@@ -200,18 +199,28 @@
       try {
         var r = await fetch(
           BASE + '/rest/v1/game_lists?select=match_date,content&pack_id=eq.free-lisiti&order=created_at.desc&limit=1',
-          { headers: { apikey: KEY } }
+          {
+            headers: {
+              apikey: KEY,
+              Authorization: 'Bearer ' + KEY
+            }
+          }
         );
-        var rows = await r.json();
+        var text = await r.text();
+        if (!r.ok) {
+          box.textContent = 'HTTP ' + r.status + ': ' + text;
+          return;
+        }
+        var rows = JSON.parse(text);
         if (!Array.isArray(rows) || !rows.length) {
-          box.textContent = 'No Free lisiti posted yet today.';
+          box.textContent = 'Connected OK, but 0 rows found for free-lisiti. Upload one under Free lisiti in admin.html.';
           return;
         }
         box.innerHTML = '<strong></strong><pre></pre>';
         box.querySelector('strong').textContent = 'Date: ' + rows[0].match_date;
         box.querySelector('pre').textContent = rows[0].content;
       } catch (e) {
-        box.textContent = 'Could not load right now. Try again.';
+        box.textContent = 'Error: ' + e.message;
       }
     }
   </script>
